@@ -1,0 +1,33 @@
+apiVersion: v2
+name: greatdb
+description: greatdb is open source RDBMS
+
+type: application
+
+# This is the version number of the helm chart.
+version: 1.0.5
+
+# This is the version number of the MARIADB being deployed,
+appVersion: "8.0.32"
+
+home: https://kubeblocks.io/
+icon: https://github.com/apecloud/kubeblocks/raw/main/img/logo.png
+
+maintainers:
+  - name: zhaoyl802
+    url: https://github.com/apecloud/kubeblocks/
+
+
+sources:
+- https://github.com/apecloud/kubeblocks/
+
+annotations:
+  addon.kubeblocks.io/kubeblocks-version: ">=1.0.0"
+  addon.kubeblocks.io/model: "RDBMS"
+  addon.kubeblocks.io/provider: "community"
+
+dependencies:
+  - name: kblib
+    version: 0.1.0
+    repository: file://../kblib
+    alias: extra

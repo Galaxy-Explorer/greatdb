@@ -1,0 +1,59 @@
+apiVersion: apps.kubeblocks.io/v1
+kind: ComponentDefinition
+metadata:
+  name: {{ include "greatdb.cmpdName" . }}
+  labels:
+    {{- include "greatdb.labels" . | nindent 4 }}
+  annotations:
+    {{- include "greatdb.annotations" . | nindent 4 }}
+spec:
+  provider: Community
+  description: {{ .Chart.Description }}
+  serviceKind: {{ .Chart.Name }}
+  serviceVersion: {{ .Values.defaultServiceVersion.greatdb }}
+  runtime:
+    containers:
+      - name: greatdb
+        imagePullPolicy: {{ default "IfNotPresent" .Values.image.pullPolicy }}
+        volumeMounts:
+          - mountPath: /var/lib/mysql
+            name: data
+        ports:
+          - containerPort: 3306
+            name: greatdb
+        env:
+          - name: GREATDB_ROOT_HOST
+            value: {{ .Values.auth.rootHost | default "%" | quote }}
+      - name: exporter
+        imagePullPolicy: {{ default "IfNotPresent" .Values.image.pullPolicy }}
+        ports:
+          - name: metrics
+            containerPort: 9104
+            protocol: TCP
+        env:
+          - name: "DATA_SOURCE_NAME"
+            value: "$(GREATDB_MONITOR_USER):$(GREATDB_MONITOR_PASSWORD)@(localhost:3306)/"
+  vars:
+    - name: MYSQL_ROOT_USER
+      value: root
+    - name: MYSQL_ROOT_PASSWORD
+      valueFrom:
+        credentialVarRef:
+          name: root
+          optional: false
+          password: Required
+    - name: GREATDB_MONITOR_USER
+      value: $(MYSQL_ROOT_USER)
+    - name: GREATDB_MONITOR_PASSWORD
+      value: $(MYSQL_ROOT_PASSWORD)
+  volumes:
+    - name: data
+      needSnapshot: true
+  systemAccounts:
+    - name: root
+      initAccount: true
+      passwordGenerationPolicy:
+        length: 10
+        numDigits: 3
+        numSymbols: 4
+        letterCase: MixedCases
